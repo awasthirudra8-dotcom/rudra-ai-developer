@@ -1,0 +1,264 @@
+{
+  "entities": {
+    "SavedProject": {
+      "title": "SavedProject",
+      "description": "A user-owned saved code, website, or AutoDeveloper project isolated per Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Unique numeric project timestamp ID."
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Short project title derived from the user prompt."
+        },
+        "prompt": {
+          "type": "string",
+          "maxLength": 200000,
+          "description": "User prompt or instruction."
+        },
+        "answer": {
+          "type": "string",
+          "maxLength": 500000,
+          "description": "Generated response or HTML code."
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Formatted creation/update date string."
+        },
+        "feature": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional feature label (e.g. AI Auto Developer, Terminal)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "ownerUid", "title", "prompt", "answer", "date"]
+    },
+    "AutoDevDraft": {
+      "title": "AutoDevDraft",
+      "description": "Latest AI Auto Developer HTML draft scoped strictly to the owning Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "html": {
+          "type": "string",
+          "maxLength": 500000,
+          "description": "Single-file HTML draft for Live Preview."
+        },
+        "explanation": {
+          "type": "string",
+          "maxLength": 50000,
+          "description": "Optional Hindi summary of the generated project."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["ownerUid", "html"]
+    },
+    "SaasPlanCatalog": {
+      "title": "SaasPlanCatalog",
+      "description": "Server-authoritative subscription plan metadata (Free, Pro, Business). Client writes are strictly forbidden.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["free", "pro", "business"]
+        },
+        "name": { "type": "string", "maxLength": 60 },
+        "monthlyPriceInr": { "type": "integer" },
+        "monthlyCredits": { "type": "integer" },
+        "dailyLimit": { "type": "integer" }
+      },
+      "required": ["id", "name", "monthlyPriceInr", "monthlyCredits", "dailyLimit"]
+    },
+    "UserWalletReadonly": {
+      "title": "UserWalletReadonly",
+      "description": "Server-authoritative AI credit wallet and subscription snapshot. Client writes are strictly forbidden to prevent credit manipulation.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "balance": { "type": "integer" },
+        "planId": {
+          "type": "string",
+          "enum": ["free", "pro", "business"]
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"]
+        }
+      },
+      "required": ["ownerUid", "balance", "planId", "role"]
+    },
+    "CreditTransactionReadonly": {
+      "title": "CreditTransactionReadonly",
+      "description": "Immutable credit ledger record written strictly by the server.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["grant", "debit", "refund", "admin_adjust", "plan_renewal", "payment_credit"]
+        },
+        "amount": { "type": "integer" },
+        "balanceAfter": { "type": "integer" }
+      },
+      "required": ["uid", "type", "amount", "balanceAfter"]
+    },
+    "LeadRecord": {
+      "title": "LeadRecord",
+      "description": "A user-owned CRM customer lead stored strictly under /users/{userId}/leads/{leadId} with owner-only access.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mobile": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 100 },
+        "profession": { "type": "string", "maxLength": 120 },
+        "source": {
+          "type": "string",
+          "enum": ["whatsapp", "instagram", "facebook", "website", "referral", "walk-in", "call", "other"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "interested", "follow-up", "converted", "lost"]
+        },
+        "followUpDate": {
+          "type": "string",
+          "description": "ISO date YYYY-MM-DD or empty string."
+        },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "name",
+        "mobile",
+        "email",
+        "city",
+        "profession",
+        "source",
+        "status",
+        "followUpDate",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/SavedProject"
+      },
+      "description": "UID-isolated collection storing SavedProject documents owned exclusively by {userId}."
+    },
+    "/users/{userId}/drafts/{draftId}": {
+      "schema": {
+        "$ref": "#/entities/AutoDevDraft"
+      },
+      "description": "UID-isolated collection storing the user's latest AutoDevDraft document."
+    },
+    "/users/{userId}/leads/{leadId}": {
+      "schema": {
+        "$ref": "#/entities/LeadRecord"
+      },
+      "description": "UID-isolated private CRM leads collection for RUDRA Lead Manager (proposed owner-only rules in firestore.rules.proposed)."
+    },
+    "/saas_plans/{planId}": {
+      "schema": {
+        "$ref": "#/entities/SaasPlanCatalog"
+      },
+      "description": "Server-managed plan catalog (client writes strictly denied)."
+    },
+    "/users/{userId}/wallet/{walletId}": {
+      "schema": {
+        "$ref": "#/entities/UserWalletReadonly"
+      },
+      "description": "Server-managed user AI credit wallet (client writes strictly denied)."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": {
+        "$ref": "#/entities/CreditTransactionReadonly"
+      },
+      "description": "Server-managed immutable credit ledger (client writes strictly denied)."
+    },
+    "/saas_users/{userId}": {
+      "schema": {
+        "type": "object"
+      },
+      "description": "Server-only SaaS user profile, role, and summary stats (client read and write strictly denied)."
+    },
+    "/users/{userId}/daily_usage/{dayKey}": {
+      "schema": {
+        "type": "object"
+      },
+      "description": "Server-only UTC daily usage counters split per day to avoid document size limits (client read and write strictly denied)."
+    },
+    "/payment_orders/{orderId}": {
+      "schema": {
+        "type": "object"
+      },
+      "description": "Server-only payment order ownership records for future checkout preparation (ENABLE_PAYMENTS=false; client read and write strictly denied)."
+    },
+    "/payment_events/{eventId}": {
+      "schema": {
+        "type": "object"
+      },
+      "description": "Server-only idempotent webhook event ledger (client read and write strictly denied)."
+    },
+    "/admin_logs/{logId}": {
+      "schema": {
+        "type": "object"
+      },
+      "description": "Server-only immutable admin audit activity log (client read and write strictly denied)."
+    }
+  }
+}

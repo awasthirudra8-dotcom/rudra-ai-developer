@@ -1,0 +1,6 @@
+{
+  "name": "RUDRA AI DEVELOPER",
+  "description": "हिंदी में आपका अपना AI Software Developer — Firebase Auth, Gemini AI Code Editor, AI Auto Developer, Voice Command, Terminal, My Projects और Live Preview के साथ।",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

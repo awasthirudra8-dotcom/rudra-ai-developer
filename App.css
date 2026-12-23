@@ -1,0 +1,181 @@
+/* Unified Terminal & Platform Surface Helpers */
+
+.terminal-panel {
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: #0b101b;
+  overflow: hidden;
+}
+
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  background: #0f1624;
+}
+
+.terminal-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: block;
+}
+
+.dot-red {
+  background: #ef4444;
+}
+.dot-yellow {
+  background: #f59e0b;
+}
+.dot-green {
+  background: #22c55e;
+}
+
+.terminal-title {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #94a3b8;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.terminal-state {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.terminal-state.is-running {
+  color: #fbbf24;
+}
+
+.terminal-body {
+  padding: 16px;
+  max-height: 400px;
+  min-height: 240px;
+  overflow-y: auto;
+  cursor: text;
+}
+
+.terminal-line {
+  margin: 0 0 6px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.line-input {
+  color: #93c5fd;
+  font-weight: 600;
+}
+
+.line-output {
+  color: #cbd5e1;
+}
+
+.line-error {
+  color: #fca5a5;
+}
+
+.line-accent {
+  color: #86efac;
+}
+
+.terminal-prompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.terminal-user {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: #60a5fa;
+  flex-shrink: 0;
+}
+
+.terminal-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border: none;
+  background: transparent;
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  caret-color: #3b82f6;
+}
+
+.terminal-input::placeholder {
+  color: #64748b;
+}
+
+.terminal-input:focus {
+  outline: none;
+}
+
+.terminal-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  background: #0f1624;
+}
+
+.terminal-hint {
+  min-height: 38px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #cbd5e1;
+  background: #151e30;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.terminal-hint:hover:not(:disabled) {
+  border-color: #3b82f6;
+  color: #ffffff;
+  background: rgba(37, 99, 235, 0.18);
+}
+
+.terminal-hint:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .terminal-body {
+    max-height: 320px;
+    min-height: 200px;
+    padding: 12px;
+  }
+
+  .terminal-line,
+  .terminal-user,
+  .terminal-input {
+    font-size: 12px;
+  }
+}

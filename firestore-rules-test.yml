@@ -1,0 +1,30 @@
+name: Firestore Rules Emulator Security Tests
+
+# Manual-only workflow: runs against offline demo project in emulator.
+# Never connects to live Firebase, never publishes or deploys any rules.
+on:
+  workflow_dispatch:
+
+jobs:
+  test-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21 (required by Firestore Emulator)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run Firestore Emulator security tests (offline demo project)
+        run: npx --yes firebase-tools@15 emulators:exec --config firebase.emulator.json --project demo-rudra-rules-test --only firestore "npx tsx scripts/test-firestore-rules.ts"
