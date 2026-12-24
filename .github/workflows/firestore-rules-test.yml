@@ -12,10 +12,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 22
+      - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Setup Java 21 (required by Firestore Emulator)
         uses: actions/setup-java@v4
@@ -24,7 +24,7 @@ jobs:
           java-version: '21'
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Run Firestore Emulator security tests (offline demo project)
         run: npx --yes firebase-tools@15 emulators:exec --config firebase.emulator.json --project demo-rudra-rules-test --only firestore "npx tsx scripts/test-firestore-rules.ts"
