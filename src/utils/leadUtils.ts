@@ -87,7 +87,8 @@ export const EMPTY_LEAD_INPUT: LeadInput = {
 };
 
 const VALID_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
-const SIMPLE_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const SIMPLE_EMAIL_REGEX =
+  /^(?!.*\.\.)(?=[^@]{1,64}@)[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z0-9][A-Za-z0-9-]{0,61}[A-Za-z0-9]$/;
 const ISO_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
 const FORMULA_PREFIX_REGEX = /^[=+\-@\t\r]/;
 

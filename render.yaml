@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: rudra-ai-developer
+    runtime: node
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: NODE_VERSION
+        value: '24.24.0'
+      - key: NODE_ENV
+        value: production
+      - key: SAAS_STORE_BACKEND
+        value: firestore
+      - key: ENABLE_PAYMENTS
+        value: 'false'
+      - key: VITE_FIREBASE_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false

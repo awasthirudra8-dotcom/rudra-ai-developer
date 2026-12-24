@@ -1,0 +1,296 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidProject(data, userId) {
+      return data.keys().hasAll(['id', 'ownerUid', 'title', 'prompt', 'answer', 'date'])
+        && data.keys().hasOnly([
+          'id',
+          'ownerUid',
+          'title',
+          'prompt',
+          'answer',
+          'date',
+          'feature',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is int
+        && data.id > 0
+        && data.ownerUid is string
+        && isValidId(data.ownerUid)
+        && data.ownerUid == userId
+        && data.ownerUid == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 200
+        && data.prompt is string
+        && data.prompt.size() <= 200000
+        && data.answer is string
+        && data.answer.size() <= 500000
+        && data.date is string
+        && data.date.size() <= 100
+        && (!('feature' in data) || (data.feature is string && data.feature.size() <= 100))
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidAutoDevDraft(data, userId) {
+      return data.keys().hasAll(['ownerUid', 'html'])
+        && data.keys().hasOnly(['ownerUid', 'html', 'explanation', 'updatedAt'])
+        && data.ownerUid is string
+        && isValidId(data.ownerUid)
+        && data.ownerUid == userId
+        && data.ownerUid == request.auth.uid
+        && data.html is string
+        && data.html.size() <= 500000
+        && (!('explanation' in data) || (data.explanation is string && data.explanation.size() <= 50000))
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidLeadMobile(mobile) {
+      return mobile is string
+        && (
+          mobile.matches('^[6-9][0-9]{9}$')
+          || mobile.matches('^\\+91 [6-9][0-9]{9}$')
+          || mobile.matches('^\\+[1-9][0-9]{7,14}$')
+        );
+    }
+
+    function isValidLeadEmail(email) {
+      return email is string
+        && email.size() <= 160
+        && (
+          email == ''
+          || (
+            email.matches("^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]{1,64}@.*$")
+            && email.matches("^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z0-9][A-Za-z0-9-]{0,61}[A-Za-z0-9]$")
+            && !email.matches('.*\\.\\..*')
+          )
+        );
+    }
+
+    function isValidFollowUpDate(date) {
+      return date is string
+        && (
+          date == ''
+          || date.matches('^(20[0-9]{2}|2100)-(01|03|05|07|08|10|12)-(0[1-9]|[12][0-9]|3[01])$')
+          || date.matches('^(20[0-9]{2}|2100)-(04|06|09|11)-(0[1-9]|[12][0-9]|30)$')
+          || date.matches('^(20[0-9]{2}|2100)-02-(0[1-9]|1[0-9]|2[0-8])$')
+          || date.matches('^(2000|20(04|08|[2468][048]|[13579][26]))-02-29$')
+        );
+    }
+
+    function isValidLead(data, userId, leadId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerUid',
+          'name',
+          'mobile',
+          'email',
+          'city',
+          'profession',
+          'source',
+          'status',
+          'followUpDate',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerUid',
+          'name',
+          'mobile',
+          'email',
+          'city',
+          'profession',
+          'source',
+          'status',
+          'followUpDate',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && isValidId(data.id)
+        && data.id == leadId
+        && data.ownerUid is string
+        && isValidId(data.ownerUid)
+        && data.ownerUid == userId
+        && data.ownerUid == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 120
+        && data.name.matches('(?s).*\\S.*')
+        && isValidLeadMobile(data.mobile)
+        && isValidLeadEmail(data.email)
+        && data.city is string
+        && data.city.size() <= 100
+        && data.profession is string
+        && data.profession.size() <= 120
+        && data.source in ['whatsapp', 'instagram', 'facebook', 'website', 'referral', 'walk-in', 'call', 'other']
+        && data.status in ['new', 'contacted', 'interested', 'follow-up', 'converted', 'lost']
+        && isValidFollowUpDate(data.followUpDate)
+        && data.notes is string
+        && data.notes.size() <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isOwner(userId) && isValidId(projectId);
+      allow list: if isSignedIn() && request.auth.uid == userId && resource.data.ownerUid == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(projectId)
+        && isValidProject(incoming(), userId)
+        && (!('createdAt' in incoming()) || incoming().createdAt == request.time)
+        && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time);
+      allow update: if isOwner(userId)
+        && isValidId(projectId)
+        && isValidProject(incoming(), userId)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().id == existing().id
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
+        && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'prompt',
+          'answer',
+          'date',
+          'feature',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner(userId)
+        && isValidId(projectId)
+        && existing().ownerUid == request.auth.uid;
+    }
+
+    match /users/{userId}/drafts/{draftId} {
+      allow get: if isOwner(userId) && isValidId(draftId);
+      allow list: if isSignedIn() && request.auth.uid == userId && resource.data.ownerUid == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(draftId)
+        && isValidAutoDevDraft(incoming(), userId)
+        && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time);
+      allow update: if isOwner(userId)
+        && isValidId(draftId)
+        && isValidAutoDevDraft(incoming(), userId)
+        && incoming().ownerUid == existing().ownerUid
+        && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'html',
+          'explanation',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner(userId)
+        && isValidId(draftId)
+        && existing().ownerUid == request.auth.uid;
+    }
+
+    match /users/{userId}/leads/{leadId} {
+      allow get: if isOwner(userId)
+        && isValidId(leadId)
+        && (resource == null || resource.data.ownerUid == request.auth.uid);
+      allow list: if isSignedIn()
+        && request.auth.uid == userId
+        && resource.data.ownerUid == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(leadId)
+        && isValidLead(incoming(), userId, leadId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(leadId)
+        && isValidLead(incoming(), userId, leadId)
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'mobile',
+          'email',
+          'city',
+          'profession',
+          'source',
+          'status',
+          'followUpDate',
+          'notes',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner(userId)
+        && isValidId(leadId)
+        && existing().ownerUid == request.auth.uid;
+    }
+
+    // Client writes to SaaS and payment records remain forbidden.
+    match /saas_plans/{planId} {
+      allow read: if isValidId(planId);
+      allow write: if false;
+    }
+
+    match /users/{userId}/wallet/{walletId} {
+      allow get: if isOwner(userId) && isValidId(walletId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    match /users/{userId}/transactions/{txId} {
+      allow get: if isOwner(userId) && isValidId(txId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    match /users/{userId}/subscriptions/{subId} {
+      allow get: if isOwner(userId) && isValidId(subId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    match /saas_users/{userId} {
+      allow read, write: if false;
+    }
+
+    match /users/{userId}/daily_usage/{dayKey} {
+      allow read, write: if false;
+    }
+
+    match /payment_orders/{orderId} {
+      allow read, write: if false;
+    }
+
+    match /payment_events/{eventId} {
+      allow read, write: if false;
+    }
+
+    match /admin_logs/{logId} {
+      allow read, write: if false;
+    }
+  }
+}
