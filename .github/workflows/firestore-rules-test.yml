@@ -1,8 +1,11 @@
 name: Firestore Rules Emulator Security Tests
 
-# Manual-only workflow: runs against offline demo project in emulator.
+# Runs on pull requests targeting main and manually against an offline demo project.
 # Never connects to live Firebase, never publishes or deploys any rules.
 on:
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
